@@ -45,6 +45,7 @@ Route::post('/notifications/read-all', [NotificationController::class, 'markAllR
 // Chat (Voice upload + Persisted MySQL messages)
 Route::post('/chat/upload-voice', [ChatController::class, 'uploadVoice']);
 Route::get('/chats', [ChatController::class, 'index']);
+Route::post('/chats/mark-read', [ChatController::class, 'markRead']);
 Route::get('/chats/{tenantName}', [ChatController::class, 'messages']);
 Route::post('/chats', [ChatController::class, 'store']);
 

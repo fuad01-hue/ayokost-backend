@@ -48,6 +48,7 @@ class ChatController extends Controller
                     'message' => $m->message,
                     'sender_role' => $m->sender_role,
                     'voice_duration' => $m->voice_duration,
+                    'is_read' => (bool) $m->is_read,
                     'time' => $m->created_at?->format('H:i') ?? '',
                 ])->values(),
             ];
@@ -70,12 +71,38 @@ class ChatController extends Controller
                 'message' => $m->message,
                 'sender_role' => $m->sender_role,
                 'voice_duration' => $m->voice_duration,
+                'is_read' => (bool) $m->is_read,
                 'time' => $m->created_at?->format('H:i') ?? '',
             ]);
 
         return response()->json([
             'status' => true,
             'data' => $items,
+        ]);
+    }
+
+    public function markRead(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'tenant_name' => ['required', 'string', 'max:255'],
+            'reader_role' => ['required', 'in:owner,tenant'],
+        ]);
+
+        $senderRole = $validated['reader_role'] === 'owner' ? 'tenant' : 'owner';
+
+        $updatedCount = ChatMessage::where('tenant_name', $validated['tenant_name'])
+            ->where('sender_role', $senderRole)
+            ->where('is_read', false)
+            ->update(['is_read' => true]);
+
+        return response()->json([
+            'status' => true,
+            'message' => 'Pesan ditandai sudah dibaca',
+            'data' => [
+                'tenant_name' => $validated['tenant_name'],
+                'reader_role' => $validated['reader_role'],
+                'updated_count' => $updatedCount,
+            ],
         ]);
     }
 
@@ -100,6 +127,7 @@ class ChatController extends Controller
             'sender_role' => $validated['sender_role'] ?? 'owner',
             'message' => $validated['message'] ?? null,
             'voice_duration' => $validated['voice_duration'] ?? null,
+            'is_read' => false,
         ]);
 
         return response()->json([
@@ -111,6 +139,7 @@ class ChatController extends Controller
                 'sender_role' => $chat->sender_role,
                 'message' => $chat->message,
                 'voice_duration' => $chat->voice_duration,
+                'is_read' => (bool) $chat->is_read,
                 'time' => $chat->created_at?->format('H:i') ?? '',
             ],
         ], 201);

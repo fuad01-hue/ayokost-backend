@@ -11,12 +11,14 @@ class ChatMessage extends Model
         'sender_role',
         'message',
         'voice_duration',
+        'is_read',
     ];
 
     protected function casts(): array
     {
         return [
             'voice_duration' => 'integer',
+            'is_read' => 'boolean',
         ];
     }
 }
