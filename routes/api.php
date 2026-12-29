@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BookingController;
+use App\Http\Controllers\Api\CallController;
 use App\Http\Controllers\Api\ChatController;
 use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\FavoriteController;
@@ -48,6 +49,12 @@ Route::get('/chats', [ChatController::class, 'index']);
 Route::post('/chats/mark-read', [ChatController::class, 'markRead']);
 Route::get('/chats/{tenantName}', [ChatController::class, 'messages']);
 Route::post('/chats', [ChatController::class, 'store']);
+
+// VoIP Call Signaling
+Route::post('/calls/start', [CallController::class, 'start']);
+Route::get('/calls/active', [CallController::class, 'active']);
+Route::post('/calls/accept', [CallController::class, 'accept']);
+Route::post('/calls/end', [CallController::class, 'end']);
 
 // Owner Reviews listing & reply
 Route::get('/reviews', [ReviewController::class, 'index']);
